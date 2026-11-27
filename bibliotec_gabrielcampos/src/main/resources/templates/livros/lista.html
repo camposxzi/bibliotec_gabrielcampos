@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livros | BiblioTec</title>
+    <link rel="stylesheet" th:href="@{/css/categorias.css}">
+</head>
+
+<body>
+
+<h1>Livros da biblioteca</h1>
+<p class="barra">
+    <a class="botao" th:href="@{/livros/novo}">Novo livro</a>
+    <a class="botao botao-secundario" th:href="@{/categorias}">Categorias</a>
+</p>
+
+<!-- Exibe a mensagem de sucesso quando existir. -->
+<p class="mensagem" th:if="${mensagem}" th:text="${mensagem}">
+    Mensagem
+</p>
+
+<!-- Formulário de pesquisa pelo título do livro. -->
+<form class="busca" method="get" th:action="@{/livros}">
+    <input type="text" name="titulo"
+           th:value="${titulo}"
+           placeholder="Buscar por título">
+
+    <button type="submit" class="botao">Buscar</button>
+
+    <a class="botao botao-secundario" th:href="@{/livros}">
+        Limpar
+    </a>
+</form>
+
+<!-- Mensagem exibida quando nenhum livro é encontrado. -->
+<p class="vazio" th:if="${#lists.isEmpty(livros)}">
+    Nenhum livro encontrado.
+</p>
+
+<!-- Tabela responsável por apresentar os livros cadastrados. -->
+<table>
+    <caption>Livros cadastrados no BiblioTec</caption>
+
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Título</th>
+        <th scope="col">Autor</th>
+        <th scope="col">ISBN</th>
+        <th scope="col">Categoria</th>
+        <th scope="col">Disponíveis</th>
+        <th scope="col">Ações</th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <!-- Percorre a lista e apresenta cada livro. -->
+    <tr th:each="livro : ${livros}">
+
+        <td th:text="${livro.id}">1</td>
+        <td th:text="${livro.titulo}">Título de exemplo</td>
+        <td th:text="${livro.autor}">Autor de exemplo</td>
+        <td th:text="${livro.isbn}">9780000000000</td>
+        <td th:text="${livro.categoria.nome}">Categoria</td>
+
+        <!-- Mostra a quantidade disponível em relação ao total. -->
+        <td th:text="|${livro.quantidadeDisponivel} de ${livro.quantidadeTotal}|">
+            3 de 3
+        </td>
+
+        <!-- Disponibiliza as ações de edição e exclusão. -->
+        <td>
+            <a class="botao"
+               th:href="@{/livros/{id}/editar(id=${livro.id})}">
+                Editar
+            </a>
+
+            <form th:action="@{/livros/{id}/excluir(id=${livro.id})}"
+                  method="post"
+                  style="display:inline"
+                  onsubmit="return confirm('Deseja realmente excluir este livro?');">
+
+                <button type="submit" class="botao botao-secundario">
+                    Excluir
+                </button>
+            </form>
+        </td>
+
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
